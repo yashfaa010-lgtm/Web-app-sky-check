@@ -1,0 +1,736 @@
+/* ==========================================================================
+   SkyCheck – style.css
+   1. Theme tokens (the whole page changes colour with the weather)
+   2. Base
+   3. Search + recent searches
+   4. Loading + error states
+   5. Weather card
+   6. Weather scene (sun, moon, clouds, rain, snow, storm, fog)
+   7. Animations
+   8. Reduced motion
+   ========================================================================== */
+
+/* 1. Theme tokens ---------------------------------------------------------
+   JS sets data-weather and data-time on <html>. Every colour on the page
+   comes from these variables, so one attribute change re-themes everything. */
+
+:root {
+  --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius-lg: 28px;
+  --radius-md: 16px;
+
+  /* Default theme (before the first search) */
+  --kind-bg: #cfe6f0;
+  --bg: var(--kind-bg);
+  --ink: #12303d;
+  --scene-a: #9fd3ea;
+  --scene-b: #e6f5fb;
+  --cloud: #ffffff;
+  --accent: #ffb703;
+
+  /* Derived from --ink so contrast always follows the theme */
+  --muted: color-mix(in srgb, var(--ink) 76%, transparent);
+  --line: color-mix(in srgb, var(--ink) 18%, transparent);
+  --panel: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+html[data-weather="clear"] {
+  --kind-bg: #ffd24a;
+  --ink: #14213d;
+  --scene-a: #4fb0ef;
+  --scene-b: #d4efff;
+}
+
+html[data-weather="partly"] {
+  --kind-bg: #9fd8e0;
+  --ink: #0f3340;
+  --scene-a: #5ab8f2;
+  --scene-b: #d8f0ff;
+}
+
+html[data-weather="cloudy"] {
+  --kind-bg: #c3ccd6;
+  --ink: #1c2733;
+  --scene-a: #8e9aa8;
+  --scene-b: #c9d1da;
+  --cloud: #eef2f6;
+}
+
+html[data-weather="fog"] {
+  --kind-bg: #cbd5d0;
+  --ink: #1f2a26;
+  --scene-a: #aeb8b3;
+  --scene-b: #dde3df;
+}
+
+html[data-weather="rain"] {
+  --kind-bg: #2f5d73;
+  --ink: #eaf6fb;
+  --scene-a: #3b4a58;
+  --scene-b: #6f8594;
+  --cloud: #b7c3cd;
+}
+
+html[data-weather="snow"] {
+  --kind-bg: #e4ecf5;
+  --ink: #1a2b45;
+  --scene-a: #a9bdd4;
+  --scene-b: #eef4fa;
+  --cloud: #ffffff;
+}
+
+html[data-weather="storm"] {
+  --kind-bg: #3a2f5c;
+  --ink: #f4efff;
+  --scene-a: #1e1a33;
+  --scene-b: #4a3f78;
+  --cloud: #8f88ad;
+  --accent: #ffe14d;
+}
+
+/* Night overrides come after the weather themes so they win on equal specificity */
+html[data-time="night"] {
+  --bg: color-mix(in srgb, var(--kind-bg) 28%, #0c0f2c);
+  --ink: #eceaff;
+  --scene-a: #0b0d2c;
+  --scene-b: #2a2f6e;
+  --cloud: #5a6190;
+  --accent: #ffe9a8;
+}
+
+html[data-time="night"][data-weather="clear"],
+html[data-time="night"][data-weather="partly"] {
+  --bg: #12143a;
+}
+
+/* 2. Base ---------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--bg);
+  transition: background-color 0.8s ease;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--ink);
+  background-color: var(--bg);
+  transition: background-color 0.8s ease, color 0.8s ease;
+  padding:
+    max(24px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.masthead__name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.masthead__tagline {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+.footer {
+  margin-top: 32px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.footer a {
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* 3. Search + recent searches -------------------------------------------- */
+
+.search {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.search__input {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 18px;
+  font: inherit;
+  font-size: 1.125rem; /* 18px: also stops iOS zooming in on focus */
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--panel);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search__input::placeholder {
+  color: var(--muted);
+}
+
+.search__input:focus-visible {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.search__btn {
+  padding: 0 22px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--ink);
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.2s ease;
+}
+
+.search__btn:active {
+  transform: scale(0.96);
+}
+
+.search__btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: 14px;
+}
+
+.recent__title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.recent__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent__item {
+  padding: 10px 0 6px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.recent__item:hover {
+  border-bottom-color: var(--ink);
+}
+
+/* 4. Loading + error states ---------------------------------------------- */
+
+.loader {
+  margin-top: 28px;
+  overflow: hidden;
+  background: var(--panel);
+  border-radius: var(--radius-lg);
+}
+
+.loader__scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 200px;
+  background: var(--panel);
+}
+
+.loader__text {
+  margin: 0;
+  color: var(--muted);
+}
+
+.spinner {
+  width: 42px;
+  height: 42px;
+  border: 4px solid var(--line);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.loader__body {
+  display: grid;
+  gap: 14px;
+  padding: 22px 24px 26px;
+}
+
+.bar {
+  display: block;
+  height: 16px;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--line) 0%,
+    color-mix(in srgb, var(--ink) 4%, transparent) 50%,
+    var(--line) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.bar--name {
+  width: 55%;
+  height: 28px;
+}
+
+.bar--temp {
+  width: 38%;
+  height: 72px;
+}
+
+.bar--line {
+  width: 80%;
+}
+
+.error {
+  margin-top: 24px;
+  padding: 16px 18px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+}
+
+.error__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.error__text {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+/* 5. Weather card -------------------------------------------------------- */
+
+.card {
+  margin-top: 28px;
+  overflow: hidden;
+  background: var(--panel);
+  border-radius: var(--radius-lg);
+}
+
+.card__body {
+  padding: 22px 24px 26px;
+}
+
+.card__city {
+  margin: 0;
+  font-size: clamp(1.75rem, 7vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.card__region {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.temp {
+  display: flex;
+  align-items: flex-start;
+  margin: 20px 0 0;
+  line-height: 0.82;
+}
+
+.temp__value {
+  font-size: clamp(6.5rem, 32vw, 9.5rem);
+  font-weight: 800;
+  font-stretch: 75%;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.temp__unit {
+  margin-top: 0.15em;
+  font-size: clamp(1.75rem, 7vw, 2.5rem);
+  font-weight: 600;
+}
+
+.card__desc {
+  margin: 14px 0 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 22px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.stats dd {
+  margin: 2px 0 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 6. Weather scene ------------------------------------------------------- */
+/* Built by buildScene() in script.js. Sizes use em so one font-size scales a
+   whole cloud. container-type lets clouds drift in % of the scene width. */
+
+.scene {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  container-type: inline-size;
+  background: linear-gradient(180deg, var(--scene-a), var(--scene-b));
+}
+
+.sun {
+  position: absolute;
+  top: 38px;
+  left: 62%;
+  width: 76px;
+  height: 76px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 14px rgba(255, 183, 3, 0.25), 0 0 0 32px rgba(255, 183, 3, 0.12);
+  animation: pulse 4s ease-in-out infinite;
+}
+
+.sun::before {
+  content: "";
+  position: absolute;
+  inset: -34px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 183, 3, 0.6) 0 5deg, transparent 5deg 30deg);
+  -webkit-mask: radial-gradient(circle, transparent 56%, #000 57%, #000 72%, transparent 73%);
+  mask: radial-gradient(circle, transparent 56%, #000 57%, #000 72%, transparent 73%);
+  animation: spin 40s linear infinite;
+}
+
+.moon {
+  position: absolute;
+  top: 36px;
+  left: 64%;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  box-shadow: inset -20px -6px 0 0 var(--accent), 0 0 40px rgba(255, 233, 168, 0.25);
+}
+
+.star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #fff;
+  border-radius: 50%;
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+.cloud {
+  position: absolute;
+  width: 7em;
+  height: 2.2em;
+  background: var(--cloud);
+  border-radius: 2.2em;
+  opacity: 0.96;
+  animation: sway 20s ease-in-out infinite alternate;
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+
+.cloud::before {
+  left: 1em;
+  top: -1.5em;
+  width: 3.2em;
+  height: 3.2em;
+}
+
+.cloud::after {
+  left: 2.6em;
+  top: -2em;
+  width: 4em;
+  height: 4em;
+}
+
+.drop {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 14px;
+  background: linear-gradient(transparent, rgba(255, 255, 255, 0.85));
+  animation: fall linear infinite;
+}
+
+.flake {
+  position: absolute;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  background: #fff;
+  border-radius: 50%;
+  animation: snow linear infinite;
+}
+
+.fog {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  filter: blur(6px);
+  animation: drift ease-in-out infinite alternate;
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  animation: flash 6s linear infinite;
+}
+
+.zap {
+  position: absolute;
+  top: 14px;
+  left: 62%;
+  width: 34px;
+  height: 84px;
+  background: var(--accent);
+  clip-path: polygon(55% 0, 0 58%, 40% 58%, 25% 100%, 100% 38%, 58% 38%, 80% 0);
+  opacity: 0;
+  animation: zap 6s linear infinite;
+}
+
+/* 7. Animations ---------------------------------------------------------- */
+
+/* The one orchestrated moment: card rises, scene fades in, number counts up (JS) */
+.card.is-entering {
+  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.card.is-entering .scene {
+  animation: fade-in 0.9s ease 0.15s both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(calc(var(--dx, 12cqw) * -1));
+  }
+  to {
+    transform: translateX(var(--dx, 12cqw));
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-6%);
+  }
+  to {
+    transform: translateX(6%);
+  }
+}
+
+@keyframes fall {
+  from {
+    transform: rotate(12deg) translateY(-30px);
+  }
+  to {
+    transform: rotate(12deg) translateY(260px);
+  }
+}
+
+@keyframes snow {
+  0% {
+    transform: translate(0, -10px);
+  }
+  50% {
+    transform: translate(14px, 100px);
+  }
+  100% {
+    transform: translate(-6px, 220px);
+  }
+}
+
+@keyframes flash {
+  0%,
+  92%,
+  100% {
+    opacity: 0;
+  }
+  93% {
+    opacity: 0.5;
+  }
+  94% {
+    opacity: 0;
+  }
+  95% {
+    opacity: 0.35;
+  }
+  97% {
+    opacity: 0;
+  }
+}
+
+@keyframes zap {
+  0%,
+  92%,
+  100% {
+    opacity: 0;
+  }
+  93%,
+  95% {
+    opacity: 1;
+  }
+  94%,
+  97% {
+    opacity: 0;
+  }
+}
+
+/* 8. Reduced motion ------------------------------------------------------ */
+/* Decorative motion stops; the spinner stays because it is loading feedback. */
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    transition: none;
+  }
+
+  .card.is-entering,
+  .card.is-entering .scene,
+  .scene *,
+  .bar {
+    animation: none;
+  }
+}
+
+/* Small phones */
+@media (max-width: 380px) {
+  .search__btn {
+    padding: 0 16px;
+  }
+
+  .card__body,
+  .loader__body {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .stats dd {
+    font-size: 1.125rem;
+  }
+}

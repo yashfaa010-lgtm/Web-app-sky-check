@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-weather="default" data-time="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Search any city and see its current weather." />
+  <title>SkyCheck – Live weather by city</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="masthead">
+      <h1 class="masthead__name">SkyCheck</h1>
+      <p class="masthead__tagline">Current weather for any city.</p>
+    </header>
+
+    <!-- Search -->
+    <form id="search-form" class="search" novalidate>
+      <label for="city-input" class="sr-only">City name</label>
+      <input
+        id="city-input"
+        class="search__input"
+        type="search"
+        placeholder="Search a city"
+        maxlength="60"
+        autocomplete="off"
+        autocapitalize="words"
+        enterkeyhint="search"
+      />
+      <button id="search-btn" class="search__btn" type="submit">Search</button>
+    </form>
+
+    <!-- Last 3 searches (localStorage) -->
+    <section id="recent-section" class="recent" aria-label="Recent searches" hidden>
+      <p class="recent__title">Recent</p>
+      <ul id="recent-list" class="recent__list"></ul>
+    </section>
+
+    <!-- Loading state: skeleton card with a spinner -->
+    <div id="loader" class="loader" role="status" hidden>
+      <div class="loader__scene">
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="loader__text">Loading weather…</p>
+      </div>
+      <div class="loader__body" aria-hidden="true">
+        <span class="bar bar--name"></span>
+        <span class="bar bar--temp"></span>
+        <span class="bar bar--line"></span>
+      </div>
+    </div>
+
+    <!-- Error state -->
+    <div id="error" class="error" role="alert" hidden>
+      <p id="error-title" class="error__title"></p>
+      <p id="error-text" class="error__text"></p>
+    </div>
+
+    <!-- Result card -->
+    <article id="weather-card" class="card" hidden>
+      <div id="scene" class="scene" aria-hidden="true"></div>
+      <div class="card__body">
+        <h2 id="card-city" class="card__city"></h2>
+        <p id="card-region" class="card__region"></p>
+
+        <p class="temp">
+          <span id="card-temp" class="temp__value">0</span>
+          <span class="temp__unit">°C</span>
+        </p>
+        <p id="card-desc" class="card__desc"></p>
+
+        <dl class="stats">
+          <div>
+            <dt>Feels like</dt>
+            <dd id="card-feels"></dd>
+          </div>
+          <div>
+            <dt>Humidity</dt>
+            <dd id="card-humidity"></dd>
+          </div>
+          <div>
+            <dt>Wind</dt>
+            <dd id="card-wind"></dd>
+          </div>
+        </dl>
+      </div>
+    </article>
+
+    <!-- Screen-reader summary of the latest result -->
+    <p id="announce" class="sr-only" aria-live="polite"></p>
+
+    <footer class="footer">
+      Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
